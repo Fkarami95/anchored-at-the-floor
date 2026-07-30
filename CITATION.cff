@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use this material, please cite the working paper below."
+title: "Anchored at the Floor: Pass-Through of Formula-Pinned Pay Floors to Above-Floor Pay in New York City's High-Volume For-Hire Sector"
+abstract: >-
+  New York City guarantees app-based drivers a minimum payment per trip, set by a formula in
+  trip time and distance and raised each March with inflation. Using all published trip
+  records, 505 million trips over 26 months, this paper asks whether those increases reach
+  drivers. Where the floor binds, pass-through is one by arithmetic; the open question concerns
+  trips paid above it. At the March 2026 increase Uber passed 79 cents of each mandated dollar
+  through to above-floor pay; Lyft passed it through in full. Uber's shortfall scaled with the
+  size of the raise: roughly a fifth of the increase was financed out of pay the platform had
+  previously offered voluntarily. The paper also shows that the natural design, comparing
+  above-floor units with units at the floor, is biased by sorting on a noisy estimate of a
+  unit's own distance from the floor, and that out-of-sample classification removes the bias.
+type: software
+authors:
+  - family-names: Karami
+    given-names: Farzaneh
+    email: fkarami@usf.edu
+    affiliation: University of South Florida
+    # orcid: "https://orcid.org/0000-0000-0000-0000"   # uncomment and fill after registering
+version: "1.0.0"
+date-released: "2026-07-30"
+license: MIT
+repository-code: "https://github.com/REPLACE-WITH-YOUR-USERNAME/anchored-at-the-floor"
+url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7205338"
+keywords:
+  - gig economy
+  - platform work
+  - minimum pay standard
+  - pass-through
+  - ride-hail
+  - wage floors
+  - endogenous stratification
+  - New York City
+preferred-citation:
+  type: report
+  title: "Anchored at the Floor: Pass-Through of Formula-Pinned Pay Floors to Above-Floor Pay in New York City's High-Volume For-Hire Sector"
+  authors:
+    - family-names: Karami
+      given-names: Farzaneh
+      email: fkarami@usf.edu
+      affiliation: University of South Florida
+  institution:
+    name: University of South Florida
+  year: 2026
+  month: 7
+  notes: "SSRN abstract 7205338"
+  url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7205338"

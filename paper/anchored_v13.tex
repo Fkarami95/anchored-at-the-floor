@@ -1,0 +1,1307 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{setspace}
+\usepackage{array}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% Figures are produced by the replication notebook into outputs_v12/figures/.
+% \incfig degrades to a labelled placeholder if the file is absent, so the
+% document compiles standalone.
+\graphicspath{{figures/}{outputs_v12/figures/}{./}}
+\newcommand{\incfig}[2]{%
+  \IfFileExists{figures/#1.pdf}{\includegraphics[width=#2\linewidth]{figures/#1.pdf}}{%
+  \IfFileExists{figures/#1.png}{\includegraphics[width=#2\linewidth]{figures/#1.png}}{%
+  \IfFileExists{#1.pdf}{\includegraphics[width=#2\linewidth]{#1.pdf}}{%
+  \IfFileExists{#1.png}{\includegraphics[width=#2\linewidth]{#1.png}}{%
+    \fbox{\parbox[c][2.1cm][c]{#2\linewidth}{\centering\small
+    \texttt{\detokenize{#1}}\\[2pt]
+    \itshape figure file not found}}}}}}}
+
+\newcommand{\rhohat}{\hat{\rho}}
+\newcommand{\rslack}{\rhohat_{\text{slack}}}
+\newcommand{\rbound}{\rhohat_{\text{bound}}}
+\setlength{\parskip}{2pt}
+\onehalfspacing
+
+\title{\textbf{Anchored at the Floor:}\\[2pt]
+\large Pass-Through of Formula-Pinned Pay Floors to Above-Floor Pay\\
+in New York City's High-Volume For-Hire Sector}
+\author{[Author]}
+\date{Draft v13 \quad\textemdash\quad full universe of TLC trip records\\[2pt]
+\small \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent New York City indexes its per-trip minimum pay floor for high-volume for-hire
+services to the regional CPI-W each March. Where the floor binds, pass-through of an
+indexation is one by accounting; the open question is what happens to the cushion drivers were
+already paid above the formula. Using the full universe of published TLC trip records---505.0
+million trips over 26 months, 413.0 million in the analysis sample---I find that at the March
+2026 event Uber passed only $0.79$ of the mandated increase through to above-floor pay
+($t$ against one $=-4.4$) while Lyft passed it through fully. Uber's shortfall is
+dose-proportional: cells mandated a larger increase had more cushion clawed back, and roughly a
+fifth of the indexation was financed out of pay the platform had previously been offering above
+the formula. The result is below one in all 36 specifications of a specification curve and
+strengthens as cells are refined. I also show that the obvious way to state such a
+result---comparing above-floor cells to an \emph{estimated} coefficient on cells at the
+floor---is contaminated by endogenous stratification \citep{AbadieChingosWest2018}: classifying
+cells on a finite-sample estimate of their own cushion induces dose-proportional regression to
+the mean that drives the at-the-floor coefficient to $1.26$ against a value accounting fixes at
+one. Out-of-sample classification removes it. Under this regime the formula has become an
+anchor as well as a floor, so mandated raises are partly self-financed out of above-floor pay.
+
+\medskip
+\noindent\textbf{JEL codes:} J38, J42, L51, R48.\\
+\textbf{Keywords:} minimum wage, gig economy, pass-through, incidence, rideshare, endogenous
+stratification.
+\end{abstract}
+
+\vfill
+\noindent\footnotesize\textit{Replication.} A single notebook
+(\texttt{anchored\_at\_the\_floor\_v12\_full\_pipeline.ipynb}) downloads the public TLC trip
+records, rebuilds every table and figure in this draft from raw data, verifies the rate
+parameters against TLC rule text, and ships a no-network synthetic mode that asserts the
+pipeline recovers planted ground truths. It also writes
+\texttt{tab\_paper\_crosscheck.csv}, a line-by-line comparison of every number below against
+the number printed here. All errors are my own.
+\normalsize
+
+\newpage
+
+\section{Introduction}
+
+When a regulator imposes a per-trip minimum pay floor on rideshare drivers and indexes that
+floor to inflation, do drivers receive the full increase? Standard incidence theory
+\citep{WeylFabinger2013} answers with a pass-through coefficient $\rho = dP^*/dc$. But for a
+minimum-pay rule the coefficient decomposes into two objects with very different content.
+Where the floor binds, regulated pay equals the formula, so $\Delta\text{pay} =
+\Delta\text{floor}$ \emph{by accounting}: pass-through of one there is arithmetic, not
+behaviour, and there is nothing to estimate. The economically open question concerns the cells
+where the platform was already paying \emph{above} the floor. There it was free to pass the
+mandated increase on, to absorb it out of the cushion, or anything in between. This paper is
+about that margin.
+
+The setting is the New York City Taxi and Limousine Commission's (TLC) minimum per-trip pay
+rule for high-volume for-hire services, in force since February 2019 and indexed to the
+regional CPI-W each March. I study the two most recent indexations, March 1 2024 and March 1
+2026. They bracket a June 2025 rulemaking, effective August 1 2025, that introduced lockout
+protections limiting platform discretion over dispatch access and simultaneously restructured
+the per-mile rate through a new distance-based utilization adjustment. On the average trip
+($\approx$17 minutes, 3.3--3.8 miles) each indexation mandated an increase of roughly \$0.50.
+
+\paragraph{Main result.} At the 2026 event, Uber passed only $0.793$ of the mandated increase
+through to above-floor pay (SE $0.047$, $t$ against one $=-4.4$), while Lyft passed it through
+fully ($1.002$, SE $0.048$, $t=+0.04$). The Uber shortfall is not non-compliance---compliance
+from below is near-mechanical in this regime---but dose-proportional absorption above the
+floor: cells mandated a larger increase had more of their cushion clawed back. A continuous
+specification makes the same point without discretising, with an interaction between the dose
+and pre-event cushion of $-0.232$ (SE $0.061$) for 2026 Uber and an insignificant $-0.089$ for
+2024 Uber: the absorption gradient is a feature of the post-rule regime, not of the platform.
+Decomposing the level change, \$0.122 of Uber's \$0.29 mean cushion decline scales with the
+mandated increase against a mean dose of \$0.52, so roughly a fifth of the indexation was
+financed out of cushions the platform had previously been paying. Lyft cut cushions by more in
+level terms (\$1.08 to \$0.56) but almost entirely uniformly---\$0.009 of \$0.51 scales with
+the dose---which is why its dose-proportional pass-through remains at unity.
+
+\paragraph{An econometric problem, and why it matters for how the result is stated.} The
+natural way to present this finding is to split cells by pre-event cushion and compare the
+coefficient on above-floor (``slack'') cells to the coefficient on at-the-floor (``bound'')
+cells. That comparison is contaminated. Classifying a cell as at-the-floor uses a
+finite-sample estimate of its pre-period mean cushion, so the at-the-floor set collects cells
+whose true cushion is higher and whose pre-period draw ran low; those revert upward after the
+event. Because cushion dispersion scales with trip size, and trip size \emph{is} the dose, the
+reversion is dose-proportional and loads onto the slope rather than the intercept. This is
+endogenous stratification in the sense of \citet{AbadieChingosWest2018}, and in these data it
+drives the at-the-floor coefficient as high as $1.26$ with $t=13$ against a value accounting
+fixes at exactly one.
+
+Three pieces of evidence identify the mechanism. The bias grows as the classifier gets noisier
+(from $+0.05$ at 500 trips per cell to $+0.18$ at 25); it grows as at-the-floor cells get rarer,
+so that survivors are more extreme draws (at-the-floor share of 43\% gives $-0.12$, 6\% gives
+$+0.05$, 0.2\% gives the largest bias of all); and it transmits directly into the slack--bound
+gap, with which it correlates $+0.89$ to $+0.98$ across specifications. Classifying on a
+disjoint half of the pre-window removes it: at the finest grid the bias falls from $+0.187$
+($t=4.70$) to $-0.006$ ($t=-0.13$).
+
+Two changes follow, and they are the paper's methodological contribution. First, do not
+estimate the at-the-floor coefficient. It is one by accounting; estimating a known constant
+buys nothing and imports the selection. Test the above-floor coefficient against one directly.
+Second, classify out of sample, averaging over repeated random splits
+\citep{AbadieChingosWest2018,AngristKrueger1995}. Reassuringly, the above-floor estimate is
+almost untouched by either change---$0.789$ in-sample, $0.766$ classifying on an earlier
+window, $0.793$ out-of-sample for 2026 Uber---because above-floor cells are 94\% of the sample
+and barely selected. The contamination was confined to the coefficient the paper no longer
+needs.
+
+\paragraph{Robustness.} A specification curve over classifier $\times$ cushion threshold
+$\times$ support requirement puts 2026 Uber below one in 36 of 36 specifications
+(range $0.635$--$0.801$) and 2026 Lyft below one in none (range $0.943$--$1.179$). Refining the
+cell grid from the baseline to 0.5~mi $\times$ 2~min, holding trip coverage fixed, leaves 2026
+Uber at $0.733$ ($t=-13.1$) and 2026 Lyft at $1.023$ ($t=+0.95$). Four within-pre placebos on
+driver pay, with the formula held fixed so the true coefficient is zero, return coefficients
+within $0.07$ of zero.
+
+\paragraph{What the 2024 event can and cannot support.} I report 2024 but flag two problems
+absent in 2026. Cells assigned a larger dose also drifted toward longer trips between the
+January--February and March windows: regressing the realized cell floor change on the assigned
+dose gives $\lambda = 1.101$ (SE $0.018$) for Uber and $1.091$ ($0.021$) for Lyft in 2024,
+against $1.013$ and $0.997$ in 2026. Holding trip coverage fixed and refining the grid until
+$\lambda \to 1.001$ moves the pooled 2024 Uber estimate from $1.026$ to $0.926$. Separately,
+2024 Lyft's at-the-floor cells fail the accounting calibration at every grid under both
+classifications (bias $-0.12$ to $-0.19$, significant), so its shortfall may be design rather
+than behaviour. I therefore state the 2026 results firmly, 2024 Lyft with that caveat, and
+2024 Uber as specification-dependent.
+
+\paragraph{What this paper does not do.} It identifies pass-through to driver pay, not full
+economic incidence. Cell-mean fares and platform take fail the very fixed-formula placebo that
+the driver-pay channel passes---they drift within windows where the formula does not move
+(Section~\ref{sec:placebo})---so the question of who ultimately funds the mandated raise is
+answered along exactly one margin: drivers' own above-floor pay. And because the lockout
+protections and the per-mile restructuring share a single effective date, the August 2025
+regime change is attributed throughout to the rulemaking bundle. No claim here is causal about
+the lockout provision itself.
+
+\paragraph{Relation to the literature.} The paper sits between two literatures. From the
+minimum-wage side, the finding that a floor compresses pay \emph{above} it has clear
+precedent: \citet{Lee1999} and \citet{AutorManningSmith2016} document spillovers that shrink
+moving up the distribution, and \citet{NeumarkSchweitzerWascher2004} find negative spillovers
+for workers already above the minimum, both consistent with cost-minimising employers. My
+measurement strategy also follows that literature's practice of building exposure from
+pre-determined rather than realized quantities \citep{Card1992,HarasztosiLindner2019}. From the
+platform side, \citet{HallHortonKnoepfle2023} show that Uber-initiated fare increases are
+dissipated within roughly two months as entry drives utilization down, and
+\citet{AnGarinKovak2025} find that Seattle's task-level pay standard roughly doubled base pay
+per task while leaving monthly earnings essentially unchanged, arguing that a task-level floor
+raises earnings only without free entry and with inelastic demand. New York, with a binding
+driver-licence cap since 2018, is the case their framework predicts should bind---and
+\citet{KoustasParrottReich} document for NYC that the share of trips paid \emph{at} the
+standard rose while the share paid above it fell. This paper supplies the cell-level
+dose-response estimate of that compression, and shows how much of the mandated raise it
+absorbed.
+
+\paragraph{Roadmap.} Section~\ref{sec:setting} describes the institutional setting and verified
+rate parameters and Section~\ref{sec:data} the data. Section~\ref{sec:compliance} presents the
+compliance and dispersion facts. Section~\ref{sec:spec} gives the estimating equation, the
+dose-fidelity diagnostic, and the pooled estimates. Section~\ref{sec:central} contains the
+central result and the endogenous-stratification correction. Section~\ref{sec:placebo} reports
+the placebo battery, Section~\ref{sec:rule} the descriptive analysis of the August 2025 rule,
+and Section~\ref{sec:identify} what the data do and do not identify.
+Section~\ref{sec:conclusion} concludes. Appendix~\ref{app:strat} documents the stratification
+diagnostics, Appendix~\ref{app:bunching} demotes the bunching estimator, and
+Appendix~\ref{app:comp} documents computation.
+
+\section{Institutional setting}\label{sec:setting}
+
+The TLC regulates HVFHS (Uber, Lyft) under a per-trip minimum pay rule in effect since February
+2019. Minimum pay for a non-shared, non-WAV trip is the sum of a per-minute and a per-mile
+component, each an underlying expense factor divided by a utilization rate that compensates
+drivers for non-trip working time. The TLC indexes the rates to the regional CPI-W each March.
+
+\paragraph{Effective rates.} Table~\ref{tab:rates} reports the effective per-attribute rates
+(utilization already folded in) in force during the sample, drawn from TLC industry notices and
+the June 2025 promulgation. Rates are assigned to each trip from its pickup timestamp, so
+months straddling a regime boundary---notably the August 1 2025 rule, which falls mid-month
+inside the window used in Section~\ref{sec:rule}---are handled exactly rather than at month
+granularity.
+
+Two features matter. First, the March 2024 and March 2026 indexations raise both rates by
+nearly identical proportions (2024: $+3.50\%$/min, $+3.49\%$/mile; 2026: $+3.34\%$/min,
+$+3.39\%$/mile). They are same-signed, near-proportional CPI bumps, which has a direct
+identification consequence developed in Section~\ref{sec:identify}: the per-minute and per-mile
+dose components are collinear across cells, so the per-attribute split is not separately
+identified within an event. Second, the August 2025 rule restructured utilization---the
+time-based rate applied to the per-minute component became 53.3\%, while a new distance-based
+rate of 68.5\% was applied to the per-mile component. Combined with an updated per-mile expense
+factor of \$0.850 this \emph{reduced} the effective per-mile rate, from \$1.360 to \$1.241,
+even as the per-minute rate rose. It took effect on the same date as the lockout protections,
+so the two changes are inseparable in time.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Effective non-WAV per-attribute rates (utilization included).}
+\label{tab:rates}
+\begin{tabular}{lrrl}
+\toprule
+In force from & \$/minute & \$/mile & Source / note \\
+\midrule
+2023-02-01 & 0.5633 & 1.3141 & pre-2024 ($=$ 2024 rates $\div$ 1.0349 CPI-W); \emph{derived} \\
+2024-03-01 & 0.5830 & 1.3600 & TLC Industry Notice 24-02 (verbatim) \\
+2025-03-01 & 0.6059 & 1.3600 & per-minute $+3.92\%$ CPI; per-mile unchanged \\
+2025-08-01 & 0.6590 & 1.2409 & June-2025 rule: dual utilization (53.3\%/68.5\%) \\
+2026-03-01 & 0.6810 & 1.2830 & TLC Industry Notice 26-03 (verbatim) \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Per-mile $=$ expense factor $\div$ distance utilization; per-minute $=$ factor $\div$
+time utilization. The August-2025 row reproduces TLC's published \$29.07 sample trip
+(7.5~mi, 30~min) to the cent: $0.6590\times30 + 1.2409\times7.5 = \$29.08$. This identity is
+asserted programmatically in the replication code. The per-mile cut and the lockout protections
+were adopted in the same June 2025 rulemaking, both effective August 1 2025. Event doses: 2024,
+$\Delta r_{\min} = +0.0197$, $\Delta r_{\text{mile}} = +0.0459$; 2026, $+0.0220$ and $+0.0421$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Data}\label{sec:data}
+
+I use the TLC's HVFHS trip records, published as monthly Parquet files. Each record includes
+dispatch base, pickup and dropoff zones and timestamps, trip miles and time, base passenger
+fare, driver pay, tips, tolls and surcharges. The draft processes the full universe of 26
+published months spanning the two events and the August 2025 rule window, 2023-09 through
+2026-05: \textbf{505{,}021{,}974} trips after the row filters below. Months are probed for
+availability before download, so the span extends automatically as the TLC publishes files;
+the previous draft, written before 2026-05 was published, covered 25 months and 483.9 million
+trips, and the entire difference is that one month.
+
+I restrict to non-shared, non-WAV trips with more than 0.1 miles, more than 30 seconds, and
+positive driver pay, and I drop airport trips, to which a separate floor formula applies. This
+leaves an analysis sample of \textbf{413{,}004{,}686} trips, 81.8\% of the universe; the
+excluded segments are wheelchair-accessible (9.1\%), airport (7.7\%) and shared (1.4\%) trips,
+which serve as donors in Section~\ref{sec:rule}. For each trip I compute the formula floor
+using the period-correct effective rates from Table~\ref{tab:rates} and define
+\emph{cushion} $=$ driver pay $-$ floor.
+
+Throughout, platform take is defined as base passenger fare minus driver pay. The public
+base-fare field is defined before tolls, tips, taxes and fees, so surcharges are pass-through
+items and are not subtracted; they are retained separately for diagnostics. Under this
+definition the median trip-level take rate is 25.4\% (Uber) and 24.0\% (Lyft), in line with
+prior estimates on these data. Take is negative on 13.7\% (Uber) and 8.1\% (Lyft) of individual
+trips---promotions, bonuses and guarantees---but cell-level mean take is positive essentially
+everywhere.
+
+Table~\ref{tab:desc} reports descriptives over the regression windows. The pattern to note is
+in the last two columns: mean cushion falls across both 2026 windows, Uber's from \$1.55 to
+\$1.26 and Lyft's from \$1.08 to \$0.56, \emph{while the floor is rising}. That is the level
+counterpart of the paper's central result, and Section~\ref{sec:central} shows that only Uber's
+decline scales with the mandated increase.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Analysis-sample descriptives over the regression windows (trip means).}
+\label{tab:desc}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Event & Platform / window & Trips (m) & Miles & Min. & Fare & Pay & Tips
+& \multicolumn{2}{c}{Cushion} \\
+\cmidrule(l){9-10}
+ & & & & & & & & mean & med. \\
+\midrule
+2024 & Uber, pre  & 22.8 & 3.79 & 16.9 & 20.37 & 15.92 & 0.75 & 1.44 & 0.02 \\
+2024 & Uber, post & 12.3 & 3.76 & 17.3 & 21.30 & 16.31 & 0.79 & 1.10 & 0.01 \\
+2024 & Lyft, pre  &  8.1 & 3.63 & 16.7 & 19.61 & 14.91 & 0.86 & 0.77 & 0.16 \\
+2024 & Lyft, post &  4.5 & 3.74 & 17.5 & 20.80 & 16.00 & 0.89 & 0.74 & 0.06 \\
+2026 & Uber, pre  & 22.8 & 3.61 & 17.0 & 22.10 & 17.27 & 0.83 & 1.55 & 0.01 \\
+2026 & Uber, post & 12.3 & 3.69 & 17.0 & 22.60 & 17.59 & 0.81 & 1.26 & 0.00 \\
+2026 & Lyft, pre  &  9.6 & 3.34 & 16.7 & 20.53 & 16.24 & 0.94 & 1.08 & 0.02 \\
+2026 & Lyft, post &  5.1 & 3.45 & 16.8 & 22.03 & 16.42 & 0.95 & 0.56 & 0.00 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Pre window: January--February of the event year; post window: March. Cushion $=$ driver
+pay $-$ formula floor, in dollars, at period-correct rates.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Compliance and the collapse of cushion dispersion}\label{sec:compliance}
+
+Figure~\ref{fig:combars} and Tables~\ref{tab:compliance}--\ref{tab:sigma} summarise the
+regression windows; the replication notebook additionally plots the weekly series over long
+spans around each event. Three facts stand out.
+
+First, the bulk of the regime change occurred \emph{between} events, and discontinuously. The
+daily series in Section~\ref{sec:rule} shows compliance jumping at exactly August 1 2025.
+Lyft's pre-event compliance rose from 27.2\% (2024) to 66.8\% (2026); Uber's from 57.0\% to
+60.7\%.
+
+Second, within-event compliance jumps are heterogeneous: $+40.4$~pp for 2024 Lyft, the largest
+single movement in the sample and one that predates the rule, $+14.3$~pp for 2026 Lyft, and
+only $+2.5$ and $+7.1$~pp for Uber, whose compliance was already high and whose 2026 adjustment
+ran through the cushion rather than the compliance margin.
+
+Third, the cross-cell dispersion of cushion collapsed at the 2026 event. The trip-weighted
+median cross-cell standard deviation of (pay $-$ formula) contracted by $1.47\times$ (Uber) and
+$1.90\times$ (Lyft), against $1.68\times$ and $1.00\times$ at 2024. The post-event distribution
+is not degenerate at the formula---residual heterogeneity remains---so the evidence supports the
+reading that the regime pulled the distribution measurably tighter around the formula, not that
+it eliminated platform discretion. The asymmetry is worth stating precisely: at the 2026 event
+Lyft's post-window interquartile range of cushion is \$0.001 to \$0.008, essentially a point
+mass, while Uber's is $-\$0.003$ to \$0.606. Uber retained real discretion above the floor;
+Lyft had almost none left.
+
+\begin{figure}[htbp]
+\centering
+\incfig{fig_compliance_sigma}{1.0}
+\caption{Compliance and dispersion, pre- versus post-event. Panel (a): share of trips paid
+within \$0.10 of the trip-specific formula, with the change in percentage points. Panel (b):
+trip-weighted median cross-cell standard deviation of the cushion, with the contraction ratio.
+Grey bars are the January--February pre-window; coloured bars are March.}
+\label{fig:combars}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\begin{minipage}[t]{0.46\textwidth}
+\centering
+\caption{Compliance within \$0.10 of formula.}
+\label{tab:compliance}
+\footnotesize
+\begin{tabular}{llrrr}
+\toprule
+Event & Platform & Pre & Post & $\Delta$ (pp) \\
+\midrule
+2024 & Uber & 0.570 & 0.596 & $+2.5$ \\
+2024 & Lyft & 0.272 & 0.676 & $+40.4$ \\
+2026 & Uber & 0.607 & 0.678 & $+7.1$ \\
+2026 & Lyft & 0.668 & 0.811 & $+14.3$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\textwidth}
+\centering
+\caption{Trip-weighted median cross-cell SD of (pay $-$ formula).}
+\label{tab:sigma}
+\footnotesize
+\begin{tabular}{llrrr}
+\toprule
+Event & Platform & Pre $\sigma$ & Post $\sigma$ & Ratio \\
+\midrule
+2024 & Uber & 2.67 & 1.59 & $1.68\times$ \\
+2024 & Lyft & 1.39 & 1.39 & $1.00\times$ \\
+2026 & Uber & 2.65 & 1.80 & $1.47\times$ \\
+2026 & Lyft & 1.97 & 1.04 & $1.90\times$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\section{Specification, dose fidelity, and pooled pass-through}\label{sec:spec}
+
+\subsection{The estimating equation}
+
+I estimate the cell-level pass-through regression
+\begin{equation}
+\Delta\text{pay}_c \;=\; \alpha \;+\; \rho\,\Delta\text{floor}_c \;+\; \varepsilon_c ,
+\label{eq:main}
+\end{equation}
+weighted by trip count, where a cell $c$ is a miles-bin $\times$ minutes-bin $\times$
+borough-pair $\times$ hour-of-week-stratum $\times$ platform combination, and
+$\Delta\text{floor}_c = \Delta r_{\min}\!\cdot\!\text{minutes}_c +
+\Delta r_{\text{mile}}\!\cdot\!\text{miles}_c$ uses the event-specific rate changes evaluated at
+the midpoint of pre- and post-window cell composition. Identification is the cross-cell
+variation in dose: longer trips receive a larger mandated increase. Cells require at least 500
+trips in each window, and cells with a mandated increase under \$0.05 are dropped as carrying no
+identifying variation.
+
+Two features of \eqref{eq:main} are worth making explicit because they do interpretive work
+later. The intercept $\alpha$ absorbs any \emph{uniform} change in cushion, so $\rho$ captures
+only the \emph{dose-proportional} response. This is why Lyft's large but uniform 2026 cushion
+cut leaves its $\rho$ at unity while Uber's dose-scaled cut does not. And $\Delta\text{floor}_c$
+is built from composition \emph{levels} at a fixed midpoint, deliberately, so that the regressor
+is not contaminated by any endogenous response of trip mix to the rate change.
+
+\subsection{Does the assigned dose track the realized floor change?}\label{sec:fidelity}
+
+Fixing composition protects the regressor but raises a measurable question: does a cell assigned
+a \$1 larger mandated increase actually experience a \$1 larger floor? Since
+$\text{cushion}_c = \text{pay}_c - \text{floor}_c$ by construction, the realized floor change is
+recoverable as $\Delta\text{floor}^{\text{real}}_c = \Delta\text{pay}_c - \Delta\text{cushion}_c$,
+and regressing it on the assigned dose gives a fidelity coefficient
+\begin{equation}
+\lambda \;\equiv\; \frac{\operatorname{Cov}(\Delta\text{floor}^{\text{real}}_c,\;
+\Delta\text{floor}_c)}{\operatorname{Var}(\Delta\text{floor}_c)} .
+\label{eq:lambda}
+\end{equation}
+$\lambda=1$ means the dose is faithful. Table~\ref{tab:fidelity} shows it is, at the 2026
+event, and is not at 2024: $\lambda = 1.101$ (SE $0.018$) for 2024 Uber and $1.091$ ($0.021$)
+for 2024 Lyft, against $1.013$ and $0.997$ in 2026. In 2024, cells assigned a larger dose
+experienced a floor rise about 10\% larger still.
+
+The source is trip duration, and it is visible in Table~\ref{tab:desc}: mean trip minutes rose
+from 16.87 to 17.31 (Uber) and 16.65 to 17.45 (Lyft) across the 2024 event but moved by less
+than a tenth of a minute across 2026. The minute-bins absorb most of that, but a residual
+within-cell drift of about $+0.13$ minutes survives in 2024 against $-0.07$ in 2026, and it is
+dose-correlated because the dose \emph{is} trip length.
+
+This is not evidence that $\rho$ is mis-estimated; it is evidence that $\rho$ answers ``pay
+response per dollar of \emph{assigned} dose,'' and that the assigned and realized objects
+coincide in 2026 but not in 2024. Since the paper's headline compares the two events, that
+asymmetry belongs in the text rather than in a referee report.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Dose fidelity: realized cell floor change regressed on the assigned dose.}
+\label{tab:fidelity}
+\footnotesize
+\begin{tabular}{llrrrrr}
+\toprule
+Event & Platform & $\lambda$ & SE & $t$ vs.\ 1
+& \multicolumn{2}{c}{within-cell drift} \\
+\cmidrule(l){6-7}
+ & & & & & minutes & miles \\
+\midrule
+2024 & Uber & 1.101 & 0.018 & $+5.54$ & $+0.129$ & $-0.021$ \\
+2024 & Lyft & 1.091 & 0.021 & $+4.29$ & $+0.124$ & $-0.013$ \\
+2026 & Uber & 1.013 & 0.019 & $+0.68$ & $-0.072$ & $+0.004$ \\
+2026 & Lyft & 0.997 & 0.023 & $-0.15$ & $-0.079$ & $+0.003$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item HC1 standard errors, trip-count weighted. Drift columns are trip-weighted mean changes in
+cell-mean minutes and miles between the pre and post windows. $\lambda$ is defined in
+\eqref{eq:lambda}; the null of a faithful dose is $\lambda=1$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\incfig{fig_fidelity}{1.0}
+\caption{Panel (a): the fidelity coefficient $\lambda$ of \eqref{eq:lambda} with 95\%
+confidence intervals; $\lambda=1$ means a cell assigned a \$1 larger mandated increase
+experienced a \$1 larger floor. Panel (b): the pooled estimate of \eqref{eq:main} as the cell
+grid is refined with trip coverage held fixed at 88--100\% of the baseline, by which point
+$\lambda \to 1.001$ throughout. Solid lines are the 2026 event, dotted the 2024 event.}
+\label{fig:fidelity}
+\end{figure}
+
+\subsection{Pooled pass-through, and its specification-dependence}\label{sec:pooled}
+
+Table~\ref{tab:pooled} reports $\rhohat$ from \eqref{eq:main} pooling all cells. Pass-through is
+statistically complete for 2024 Uber ($1.026$) and 2026 Lyft ($0.978$), and significantly below
+one for 2024 Lyft ($0.877$) and 2026 Uber ($0.780$). Two sensitivity checks leave these
+unchanged: two-way clustered standard errors widen the intervals by roughly half without moving
+any conclusion, and recomputing the dose at post-window composition shifts every $\rhohat$ by at
+most $0.004$. A log-form elasticity is reported as \emph{not identified} rather than as a number:
+because both events are near-proportional rate changes, $\Delta\log(\text{floor}_c)$ is constant
+across cells to within $10^{-4}$ and the regressor has no usable variation. (At the full sample
+the degenerate regressor produces coefficients in the hundreds, which should not be mistaken for
+instability of the design.)
+
+These pooled estimates are, however, sensitive to the cell definition in a way worth reporting
+rather than suppressing. Refining the grid while lowering the support requirement so that trip
+coverage stays fixed at 88--100\% of the baseline, $\rhohat$ moves monotonically and settles:
+2024 Uber $1.026 \to 0.926$, 2024 Lyft $0.877 \to 0.763$, 2026 Uber $0.780 \to 0.729$, 2026 Lyft
+$0.978 \to 0.992$, with the two finest grids agreeing to within $0.025$ in every row and
+$\lambda \to 1.001$ throughout. This is the expected behaviour of OLS with heterogeneous
+dose-response slopes, which recovers a variance-weighted average whose weights depend on the
+aggregation \citep{Angrist1998,Sloczynski2022,SolonHaiderWooldridge2015}. It has one substantive
+implication for the abstract: 2024 Uber's completeness is a property of the baseline grid, not of
+the data, and I do not claim it.
+
+For the paper's central question this specification-dependence is second-order, because that
+question concerns a comparison \emph{within} an event and at a fixed grid, to which a common
+reweighting is far less damaging than to a level. Section~\ref{sec:central} turns to it.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Pooled pass-through $\rhohat$, cell-level WLS, baseline grid.}
+\label{tab:pooled}
+\footnotesize
+\begin{tabular}{llrrrrrrr}
+\toprule
+Event & Platform & $\rhohat$ & HC1 SE & Two-way SE & 95\% CI (HC1) & $t$ vs.\ 1 & $R^2$ & Cells \\
+\midrule
+2024 & Uber & 1.026 & 0.032 & 0.062 & $[0.963,\,1.090]$ & $+0.82$ & 0.74 & 968 \\
+2024 & Lyft & 0.877 & 0.035 & 0.074 & $[0.808,\,0.946]$ & $-3.48$ & 0.69 & 718 \\
+2026 & Uber & 0.780 & 0.045 & 0.092 & $[0.692,\,0.869]$ & $-4.89$ & 0.36 & 959 \\
+2026 & Lyft & 0.978 & 0.045 & 0.093 & $[0.889,\,1.066]$ & $-0.50$ & 0.54 & 713 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Trip coverage per regression: 34.9m (2024 Uber), 12.3m (2024 Lyft), 34.7m (2026 Uber),
+14.4m (2026 Lyft). Two-way clustering on cell and miles-bin $\times$ hour-stratum
+\citep{CameronGelbachMiller2011}. Recomputing the dose at post-window composition changes
+$\rhohat$ by $\le 0.004$ in every cell. The log-form elasticity is not identified:
+$\text{sd}[\Delta\log(\text{floor}_c)] < 10^{-4}$ across cells. Holding trip coverage fixed and
+refining the grid moves these to $0.926$, $0.763$, $0.729$ and $0.992$ respectively
+(Section~\ref{sec:pooled}).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{The central result: pass-through above the floor}\label{sec:central}
+
+\subsection{Why the at-the-floor coefficient must not be estimated}\label{sec:strat}
+
+A pass-through of one on driver pay could in principle be mechanical: where the floor binds, pay
+equals the formula, so $\Delta\text{pay} = \Delta\text{floor}$ by construction. The natural
+response is to split cells by pre-event cushion---\emph{bound} cells with pre-event mean pay
+within \$0.50 of the floor, \emph{slack} cells with pay strictly above it---and compare the two
+coefficients. Doing that is how this paper's previous draft stated its result, and it is
+contaminated.
+
+The classifier uses a finite-sample estimate of each cell's pre-period mean cushion. The bound
+set therefore collects cells whose true cushion is higher and whose pre-period draw happened to
+run low, and those revert upward in the post period, inflating $\Delta\text{pay}$. Cushion
+dispersion scales with trip size; trip size is the dose; so the reversion is dose-proportional
+and loads onto the \emph{slope} rather than the intercept. This is endogenous stratification in
+the sense of \citet{AbadieChingosWest2018}---sorting units on an index estimated from the
+outcome---and it is the same force known as regression to the mean under selection on a noisy
+pre-period outcome \citep{ChayMcEwanUrquiola2005,DawHatfield2018}, as the pre-programme dip
+\citep{Ashenfelter1978,AshenfelterCard1985}, and, in its selective-inference form, as the
+winner's curse \citep{AndrewsKitagawaMcCloskey2024}. It is worth being precise that this is
+measurement error in a \emph{selection} variable, not in a regressor: classical errors-in-variables
+in a right-hand-side variable attenuates, whereas here the noise partitions the sample and
+inflates the slope.
+
+The magnitude is not subtle. Against a value accounting fixes at exactly one, the estimated
+bound-cell coefficient reaches $1.26$ with $t = 13.2$. Three pieces of evidence identify the
+mechanism, all in Appendix~\ref{app:strat}. The bias grows as the classifier gets noisier, from
+$+0.051$ at 500 trips per cell to $+0.181$ at 25. It grows as bound cells get rarer, so that the
+survivors are more extreme draws: a bound share of 43.2\% (2024 Lyft) gives $-0.116$, 6.6\%
+(2026 Uber) gives $+0.051$, and 0.2\% (2024 Uber, 2 of 968 cells) gives the largest bias of all
+once estimable. And it transmits into the slack--bound gap, with which it correlates $+0.89$ to
+$+0.98$ across specifications.
+
+Two changes follow. First, \textbf{do not estimate the bound-cell coefficient}: it is one by
+accounting, so estimating it buys nothing and imports the selection. Test the slack-cell
+coefficient against one directly. Second, \textbf{classify out of sample}: assign bound/slack
+using one random half of the pre-window trips and estimate on the disjoint half, averaging over
+ten random splits and combining by Rubin's rules so that the extra splitting noise enters the
+standard error rather than being ignored. This is the repeated-split-sample estimator of
+\citet{AbadieChingosWest2018}, with the same logic as split-sample instrumental variables
+\citep{AngristKrueger1995} and cross-fitting \citep{Chernozhukov2018}. Appendix~\ref{app:strat}
+confirms it works: at the finest grid the bound-cell bias falls from $+0.187$ ($t=4.70$) to
+$-0.006$ ($t=-0.13$).
+
+\subsection{Slack-cell pass-through against the accounting benchmark}
+
+Table~\ref{tab:headline} is the paper's central result. At the 2026 event Uber passed $0.793$
+of the mandated increase through to above-floor pay (SE $0.047$), significantly below one with
+$t = -4.4$, while Lyft passed it through fully ($1.002$, SE $0.048$, $t = +0.04$). The
+standard deviation of the estimate across the ten random splits is $0.001$ to $0.012$, so
+out-of-sample classification costs essentially no precision.
+
+The 2026 Uber shortfall is not non-compliance. It is dose-proportional absorption above the
+floor: cells mandated a larger increase had more of their cushion clawed back. Under the
+post-August-2025 regime the formula has become not merely a floor from below but an anchor that
+pulls above-floor pay toward itself when it moves.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Slack-cell pass-through against the accounting benchmark of one.}
+\label{tab:headline}
+\footnotesize
+\begin{tabular}{llrrrrrrr}
+\toprule
+Event & Platform & Cells & Trips (m) & $\rslack$ & SE & 95\% CI & $t$ vs.\ 1 & $p$ \\
+\midrule
+2024 & Uber & 965 & 23.5 & 1.029 & 0.033 & $[0.964,\,1.094]$ & $+0.88$ & 0.376 \\
+2024 & Lyft & 403 &  5.0 & 0.890 & 0.042 & $[0.807,\,0.973]$ & $-2.61$ & 0.009 \\
+2026 & Uber & 901 & 20.4 & 0.793 & 0.047 & $[0.701,\,0.886]$ & $-4.39$ & $<0.001$ \\
+2026 & Lyft & 672 &  8.9 & 1.002 & 0.048 & $[0.909,\,1.095]$ & $+0.04$ & 0.969 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Slack cells have pre-event mean pay strictly above the floor by more than \$0.50.
+Bound/slack classification is out of sample: one random half of the pre-window trips classifies,
+the disjoint half estimates, averaged over ten random splits with variances combined by Rubin's
+rules \citep{Rubin1987}, so between-split variation is carried into the SE. The
+\citet{Chernozhukov2018} median-based combination gives standard errors of $0.032$, $0.041$,
+$0.047$ and $0.046$. The null tested is full pass-through, $\rho=1$, which is the value
+accounting imposes on cells at the floor; the bound-cell coefficient is not estimated
+(Section~\ref{sec:strat}). Standard deviation of $\rslack$ across the ten splits: $0.006$,
+$0.004$, $0.001$, $0.012$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\incfig{fig_headline}{0.62}
+\caption{Pass-through of the mandated increase to above-floor pay, with 95\% confidence
+intervals, against the accounting benchmark of one. Bound/slack classification is out of
+sample, averaged over ten random splits. Shading marks the region below full pass-through.}
+\label{fig:headline}
+\end{figure}
+
+\subsection{Robustness}\label{sec:robust}
+
+\paragraph{The classifier.} Table~\ref{tab:classifiers} builds the bound/slack split three
+ways: in sample (the contaminated version, shown for comparison), on an earlier and
+non-adjacent window---November--December of the preceding year, which is the minimum-wage
+literature's standard device for measuring exposure from a pre-determined rather than realized
+quantity \citep{Card1992,HarasztosiLindner2019}---and out of sample. The three agree to within
+$0.03$ in every row. This is the reassuring finding of Section~\ref{sec:strat}: because slack
+cells are 94\% of the sample and barely selected, the contamination was confined to the
+coefficient the paper no longer reports.
+
+\paragraph{Specification curve.} A curve over all combinations of classifier, cushion
+threshold (\$0.25 to \$1.00) and support requirement (250 to 1000 trips) puts 2026 Uber
+significantly below one in 36 of 36 specifications, with estimates ranging $0.635$ to $0.801$.
+For 2026 Lyft, none of the 36 lie below one, with estimates ranging $0.943$ to $1.179$. For
+2024 Lyft, 18 of 36 do; for 2024 Uber, none, with a range of $1.018$ to $1.055$. Reporting the
+curve rather than a single number follows \citet{SimonsohnSimmonsNelson2020} and
+\citet{AtheyImbens2015}; the claim being defended is not that any one estimate is correct but
+that the shortfall below one is present throughout.
+
+\paragraph{Cell definition.} Refining the grid is a separate dimension and is reported in
+Table~\ref{tab:gridslack}. At 0.5~mi $\times$ 2~min cells, 2026 Uber gives $0.733$ ($t=-13.1$)
+and 2026 Lyft $1.023$ ($t=+0.95$): the 2026 contrast strengthens with resolution. 2024 Lyft
+holds below one throughout. 2024 Uber is complete at the baseline grid ($1.032$, $t=+1.01$) and
+below one at finer ones ($0.926$, $t=-4.63$), the same specification-dependence identified in
+Section~\ref{sec:pooled}.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Slack-cell pass-through under three ways of building the classifier.}
+\label{tab:classifiers}
+\footnotesize
+\begin{tabular}{llrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{$\rslack$} & \multicolumn{3}{c}{$t$ vs.\ 1} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Event & Platform & in-sample & earlier window & out-of-sample
+& in-sample & earlier window & out-of-sample \\
+\midrule
+2024 & Uber & 1.026 & 1.027 & 1.029 & $+0.82$ & $+0.83$ & $+0.88$ \\
+2024 & Lyft & 0.892 & 0.900 & 0.890 & $-2.59$ & $-2.34$ & $-2.61$ \\
+2026 & Uber & 0.789 & 0.766 & 0.793 & $-4.48$ & $-4.45$ & $-4.39$ \\
+2026 & Lyft & 1.007 & 0.985 & 1.002 & $+0.14$ & $-0.27$ & $+0.04$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item In-sample classification uses the same trips to classify and estimate and is the
+specification contaminated by endogenous stratification; it is reported for comparison only.
+The earlier window is November--December of the preceding year. Out-of-sample is the
+repeated-split-sample estimator of Table~\ref{tab:headline}.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Slack-cell pass-through as the cell grid is refined (out-of-sample classification).}
+\label{tab:gridslack}
+\footnotesize
+\begin{tabular}{llrrrrrr}
+\toprule
+& & \multicolumn{2}{c}{baseline grid} & \multicolumn{2}{c}{1.0 mi $\times$ 5 min}
+& \multicolumn{2}{c}{0.5 mi $\times$ 2 min} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Event & Platform & $\rslack$ & $t$ vs.\ 1 & $\rslack$ & $t$ vs.\ 1 & $\rslack$ & $t$ vs.\ 1 \\
+\midrule
+2024 & Uber & 1.032 & $+1.01$ & 0.935 & $-3.05$ & 0.926 & $-4.63$ \\
+2024 & Lyft & 0.873 & $-2.89$ & 0.742 & $-8.61$ & 0.741 & $-9.26$ \\
+2026 & Uber & 0.794 & $-4.48$ & 0.793 & $-7.07$ & 0.733 & $-13.09$ \\
+2026 & Lyft & 0.989 & $-0.25$ & 1.038 & $+1.18$ & 1.023 & $+0.95$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Slack cells number 1{,}060 / 5{,}880 / 13{,}295 (2024 Uber), 460 / 2{,}240 / 3{,}683
+(2024 Lyft), 1{,}011 / 5{,}659 / 12{,}305 (2026 Uber) and 796 / 3{,}522 / 6{,}721 (2026 Lyft)
+across the three grids. HC1 standard errors.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\incfig{fig_robustness}{1.0}
+\caption{Robustness of the above-floor estimate. Panel (a): the three ways of building the
+bound/slack classifier, which agree to within $0.03$ everywhere. Panel (b): refining the cell
+grid, with the $t$-statistic against one at the finest grid. Solid lines are the 2026 event,
+dotted the 2024 event; blue is Uber, red Lyft. Dashed line at $\rho=1$.}
+\label{fig:speccurve}
+\end{figure}
+
+\subsection{The geometry of absorption}\label{sec:geometry}
+
+Two further specifications turn the reading of Table~\ref{tab:headline} into a measurement
+without discretising the cushion at all.
+
+First, a continuous interaction,
+\begin{equation}
+\Delta\text{pay}_c = \alpha + \rho\,\Delta\text{floor}_c
++ \gamma\,\bigl(\Delta\text{floor}_c \times \text{cushion}^{\text{pre}}_c\bigr)
++ \delta\,\text{cushion}^{\text{pre}}_c + \varepsilon_c .
+\label{eq:inter}
+\end{equation}
+Absorption that scales with both the dose and the cushion available to claw back implies
+$\gamma < 0$. For 2026 Uber, $\hat\gamma = -0.232$ (SE $0.061$); for 2024 Uber,
+$\hat\gamma = -0.089$ (SE $0.059$), insignificant. The absorption gradient is a property of the
+post-rule regime, stated as a coefficient comparison rather than as a contrast between
+subsamples. For Lyft, $\hat\gamma$ is insignificant at both events, but its 2026 level term is
+$\hat\delta = -0.424$ (SE $0.053$, $t = -8.0$): Lyft cut cushions hard and uniformly, which
+\eqref{eq:main} absorbs into $\alpha$.
+
+Second, the level arithmetic. Regressing $\Delta$cushion on the dose separates the part of the
+cushion decline that scales with the mandated increase from the uniform part. For 2026 Uber,
+\$0.122 of the \$0.290 mean decline is dose-proportional against a mean dose of \$0.523, so
+roughly a fifth (23\%) of the indexation was financed out of previously-paid cushion. For 2026
+Lyft the comparable figure is \$0.009 of a \$0.510 decline, under 2\% of a \$0.498 dose: Lyft's
+cut was essentially all level shift. Both platforms compressed cushions at the 2026 event; only
+Uber's compression scaled with the dose.
+
+\begin{figure}[htbp]
+\centering
+\incfig{fig_absorption}{1.0}
+\caption{Panel (a): the interaction coefficient $\gamma$ from \eqref{eq:inter}, with 95\%
+confidence intervals. A negative $\gamma$ means a cell with more pre-event cushion passed
+through less of the same mandated increase; only 2026 Uber is distinguishable from zero.
+Panel (b): decomposition of the mean cushion decline into the part that scales with the
+mandated increase (solid) and the total decline (hatched), with the dose-proportional part
+labelled as a share of the mean mandated increase. The two components need not be ordered:
+2026 Lyft cut cushions by \$0.51 almost entirely uniformly (2\% of the dose scales), while
+2024 Lyft clawed back \$0.105 dose-proportionally while holding the level nearly flat, so its
+solid bar exceeds its total. The 2024 Lyft figures inherit the calibration caveat of
+Section~\ref{sec:identify} and should not be read as behaviour without it.}
+\label{fig:absorption}
+\end{figure}
+
+\section{Robustness: the placebo battery}\label{sec:placebo}
+
+Identification of \eqref{eq:main} assumes parallel trends conditional on cell. I test it four
+ways, always holding the formula fixed so the true coefficient is zero by construction.
+
+\paragraph{(i) Pooled within-pre placebo.} Splitting each January--February pre-window at its
+midpoint and re-running \eqref{eq:main} with ``post'' set to the second half yields coefficients
+of $-0.032$, $+0.047$, $-0.069$ and $+0.004$ across the four event--platform cells
+(Table~\ref{tab:placebo}). All four pass comfortably under HC1 errors alone, with maximum
+$|t| \approx 1.2$.
+
+\paragraph{(ii) Drift diagnostic on fares and take.} The same placebo run on $\Delta$fare and
+$\Delta$take returns large coefficients, between $-1.30$ and $+2.25$ (Table~\ref{tab:placebo2},
+panel A). Cell-mean fares and platform take drift sharply within a fixed-formula window---through
+surge, trip mix and seasonality---while driver pay does not. This is the empirical basis for
+Section~\ref{sec:identify}'s refusal to read fare and take coefficients as incidence.
+
+\paragraph{(iii) Platform-specific windows.} Earlier drafts documented an Uber pay drift in
+mid-January 2026. A platform-specific split (Uber, January 1--14 versus 15--28) recovers it:
+$\rhohat_{\text{placebo}} = +0.182$ (SE $0.127$), median $\Delta$pay $+\$0.32$ per trip (panel
+B). The drift is real but modest and not statistically distinguishable from zero.
+
+\paragraph{(iv) Tight pre-window.} If drift contaminated the headline, shrinking the pre-window
+should move $\rhohat$ toward one for 2026 Uber. It does not: using only February 22--28 yields
+$\rhohat = 0.821$ (SE $0.088$) against the pooled $0.780$ (panel C). Tight windows are noisier
+by construction; the 2024 Uber tight estimate of $1.161$ and the Lyft values near $0.76$ bracket
+their pooled counterparts.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Within-pre placebo on driver pay, formula held fixed (midpoint split).}
+\label{tab:placebo}
+\footnotesize
+\begin{tabular}{llrrrr}
+\toprule
+Event & Platform & $\rhohat_{\text{placebo}}$ & HC1 SE & Two-way SE & 95\% CI (two-way) \\
+\midrule
+2024 & Uber & $-0.032$ & 0.035 & 0.090 & $[-0.207,\,0.144]$ \\
+2024 & Lyft & $+0.047$ & 0.039 & 0.093 & $[-0.135,\,0.228]$ \\
+2026 & Uber & $-0.069$ & 0.077 & 0.211 & $[-0.483,\,0.345]$ \\
+2026 & Lyft & $+0.004$ & 0.115 & 0.287 & $[-0.558,\,0.566]$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Cells: 900, 642, 912, 660. The true coefficient is zero by construction because the
+formula does not change within the window.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Additional placebos.}
+\label{tab:placebo2}
+\footnotesize
+\textit{Panel A: drift diagnostic --- placebo coefficients on fares and take (HC1 SEs)}\\[2pt]
+\begin{tabular}{llrrrr}
+\toprule
+Event & Platform & \multicolumn{2}{c}{$\Delta$fare} & \multicolumn{2}{c}{$\Delta$take} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+ & & coef & SE & coef & SE \\
+\midrule
+2024 & Uber & $-0.273$ & 0.055 & $-0.241$ & 0.042 \\
+2024 & Lyft & $-1.255$ & 0.077 & $-1.302$ & 0.074 \\
+2026 & Uber & $+0.502$ & 0.138 & $+0.571$ & 0.096 \\
+2026 & Lyft & $+2.248$ & 0.133 & $+2.244$ & 0.108 \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\textit{Panel B: platform-specific windows (Uber Jan 1--14 vs.\ 15--28; Lyft Feb 1--12 vs.\ 13--24)}\\[2pt]
+\begin{tabular}{llrrrr}
+\toprule
+Event & Platform & Cells & $\rhohat_{\text{placebo}}$ & SE & Median $\Delta$pay \\
+\midrule
+2024 & Uber & 688 & $-0.140$ & 0.088 & $-\$0.03$ \\
+2024 & Lyft & 441 & $+0.079$ & 0.035 & $+\$0.03$ \\
+2026 & Uber & 687 & $+0.182$ & 0.127 & $+\$0.32$ \\
+2026 & Lyft & 455 & $-0.066$ & 0.155 & $-\$0.27$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\textit{Panel C: tight pre-window (Feb 22--28 vs.\ March) against the pooled estimate}\\[2pt]
+\begin{tabular}{llrrrr}
+\toprule
+Event & Platform & Cells & $\rhohat_{\text{tight}}$ & SE & $\rhohat_{\text{pooled}}$ \\
+\midrule
+2024 & Uber & 595 & 1.161 & 0.035 & 1.026 \\
+2024 & Lyft & 323 & 0.769 & 0.035 & 0.877 \\
+2026 & Uber & 595 & 0.821 & 0.088 & 0.780 \\
+2026 & Lyft & 340 & 0.759 & 0.167 & 0.978 \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\incfig{fig_placebo_waterfall}{1.0}
+\caption{Panel (a): the within-pre placebo, in which the formula is held fixed so the true
+coefficient is zero. Driver pay passes; cell-mean fares and platform take do not. Panel (b):
+the incidence waterfall, reported descriptively because the fare and take channels fail the
+placebo in panel (a). Faded bars are the 2024 event, solid the 2026 event.}
+\label{fig:placebowf}
+\end{figure}
+
+\section{The August 2025 rule}\label{sec:rule}
+
+The lockout protections and the per-mile rate cut took effect on the same day, so no design here
+delivers a clean causal estimate of the lockout provision alone. This section quantifies what can
+still be said, and is descriptive throughout.
+
+\paragraph{Regression discontinuity in time.} On a daily panel over April--October 2025, a
+local-linear RD at August 1 (triangular kernel, 45-day bandwidth; \citealp{HausmanRapson2018})
+shows formula compliance jumping by $+45.4$~pp for Uber (SE $2.0$) and $+66.7$~pp for Lyft (SE
+$1.4$), visible to the naked eye in the daily series plotted by the replication notebook.
+A dispatch-to-dropoff utilization
+proxy does not move. Crucially, the $-60$-day placebo cutoffs are null for compliance ($-2.2$~pp
+Uber, $+0.3$~pp Lyft), so the jump is not an artefact of pre-trend. The $+60$-day placebos are
+not null ($+7.0$ and $+7.9$~pp): post-rule tightening continued as a trend through autumn 2025. I
+therefore read the RD as establishing that the regime changed abruptly at the rule date, while
+declining to assign the magnitude causally to the lockout provision against the bundled rate
+restructuring.
+
+Platform take also falls at the cutoff, by \$0.40 per trip for Uber and \$0.89 for Lyft, which
+would be consistent with the per-mile cut raising required pay on distance-heavy trips together
+with cushion tightening. That reading should be resisted, and more firmly than the previous draft
+allowed. Uber's take discontinuity has a standard error of \$0.25 and is not distinguishable from
+zero; and while both compliance placebos at $-60$ days are null, the \emph{take} placebos at
+$+60$ days are $-\$1.00$ (Uber) and $-\$0.95$ (Lyft), both significant and both larger in
+magnitude than the estimate at the rule date itself. The take RD therefore fails its own placebo
+more severely than the compliance RD does, and no incidence claim is drawn from it.
+
+
+
+\paragraph{Cross-sectional corroboration.} Two further descriptive exercises point the same way.
+A zone-level exposure design (pre-rule utilization, $z$-scored, interacted with post) finds take
+rising by \$0.18 (Uber, SE $0.022$) and \$0.42 (Lyft, SE $0.028$) per standard deviation of
+pre-rule utilization exposure, indicating the rule bit hardest where utilization was highest. And
+a synthetic-control comparison of standard trips against trip segments facing different floor
+formulas (airport, shared and WAV donors, with weights $0.15$, $0.04$ and $0.82$ and a
+pre-period RMSPE of \$0.127) shows standard-segment take falling \$0.32 per trip relative to its
+synthetic control after the rule. Both are descriptive---segments and zones share citywide
+shocks---but both point to the August 2025 rulemaking as a bundle, rather than to the indexation
+calendar, as the driver of the 2025 regime change.
+
+\section{What the data do and do not identify}\label{sec:identify}
+
+\paragraph{The incidence waterfall is internally exact but only the driver-pay channel is
+identified.} Table~\ref{tab:waterfall} reports the full decomposition: the same dose regressed on
+$\Delta$fare, $\Delta$pay, $\Delta$take, $\Delta$tips and $\Delta\log$ quantity with two-way
+clustered errors. By construction fare $\equiv$ pay $+$ take, and the estimated coefficients
+satisfy $\rhohat_{\text{fare}} = \rhohat_{\text{pay}} + \rhohat_{\text{take}}$ exactly, to
+$10^{-13}$, asserted programmatically as a correctness check on the pipeline. But the fare and
+take rows fail the fixed-formula placebo of Table~\ref{tab:placebo2} that the driver-pay row
+passes, and the apparent fare response vanishes once cell composition controls are added: the
+``fare pass-through'' of $1.1$--$1.9$ falls to between $-0.006$ and $+0.013$. It is composition
+drift, not incidence. Tips and quantity responses are economically negligible. The question of
+who ultimately funds the mandated raise---passengers via fares or the platform via margin---
+remains open. What Section~\ref{sec:central} adds is that in 2026 Uber partly funded it out of
+drivers' own above-floor cushions.
+
+\paragraph{Per-attribute pass-through is not separately identified.} Within these two events the
+per-minute and per-mile dose components are collinear (cross-cell correlation $0.75$--$0.77$;
+both indexations are same-signed CPI bumps), and the separate coefficients are unstable exactly
+as collinearity predicts: for 2026 Uber, $\rhohat_{\min} = -0.734$ (SE $0.208$) and
+$\rhohat_{\text{mile}} = +3.417$ (SE $0.373$). A wild cluster bootstrap
+\citep{MacKinnonWebb2018} on the 2026 per-mile coefficient rejects $\rho_{\text{mile}} = 1$
+($t = 19.2$, $p = 0.002$) while the same data cannot reject full pass-through of the combined
+dose for Lyft---the signature of a collinear split rather than of a real per-mile effect. These
+splits are reported only to document the failure. The only opposite-signed movement in the two
+rates is the August 2025 rebalancing, which is confounded with the lockout rule.
+
+\paragraph{Two caveats specific to the 2024 event.} First, the dose-fidelity asymmetry of
+Section~\ref{sec:fidelity}: in 2024 the assigned dose understates the realized floor change by
+about 10\% in a dose-correlated way, and refining the grid until $\lambda \to 1$ moves the pooled
+2024 Uber estimate to $0.926$. Second, and separately, 2024 Lyft fails the accounting
+calibration. Its bound cells, where pass-through must be one, return $0.884$ (SE $0.056$,
+$t = -2.07$) at the baseline grid, and the deviation persists at every finer grid under both
+in-sample and out-of-sample classification ($-0.12$ to $-0.19$, significant). Since the true
+value there is known, this is a statement about the design rather than about Lyft: for that one
+event--platform cell the level is not cleanly interpretable, and its shortfall may be design
+rather than behaviour. The 2026 cells pass the same calibration at the baseline grid ($+0.051$,
+$t = +0.57$ for Uber; $+0.011$, $t = +0.12$ for Lyft), which is why the 2026 results are stated
+firmly and the 2024 results are not.
+
+\paragraph{External validity.} The setting is one city's HVFHS market under an unusually
+explicit, formula-pinned per-trip floor with utilization adjustments, studied at two same-signed
+CPI-W indexations. The point estimates should not be read as general parameters of gig-economy
+minimum-wage pass-through. What plausibly travels is the mechanism: where a pay formula is
+salient and enforced, and where entry is restricted enough that the floor binds
+\citep{AnGarinKovak2025}, the formula can act as an anchor as well as a floor, so that mandated
+raises are partly self-financed out of above-floor pay. That is a margin worth testing in other
+formula-indexed regimes---Seattle's TNC ordinance, EU platform-work directives---before any
+general claim is made.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Incidence waterfall on the dose (two-way clustered SEs).}
+\label{tab:waterfall}
+\footnotesize
+\begin{tabular}{llrrrrr}
+\toprule
+Event & Platform & $\Delta$fare & $\Delta$pay & $\Delta$take & $\Delta$tips & $\Delta\log q$ \\
+\midrule
+2024 & Uber & 1.897 (0.169) & 1.026 (0.062) & 0.871 (0.125) & 0.109 (0.008) & 0.042 (0.056) \\
+2024 & Lyft & 0.234 (0.398) & 0.877 (0.074) & $-0.643$ (0.375) & $-0.000$ (0.022) & 0.159 (0.077) \\
+2026 & Uber & 1.073 (0.094) & 0.780 (0.092) & 0.293 (0.113) & 0.003 (0.013) & 0.032 (0.025) \\
+2026 & Lyft & 1.920 (0.251) & 0.978 (0.093) & 0.942 (0.207) & 0.033 (0.015) & 0.081 (0.033) \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item The adding-up identity $\rhohat_{\text{fare}} = \rhohat_{\text{pay}} +
+\rhohat_{\text{take}}$ holds exactly in every row (maximum gap $10^{-13}$). Fare and take rows
+are drift-contaminated (Table~\ref{tab:placebo2}, panel A) and are reported descriptively only;
+with composition controls the fare coefficient falls to between $-0.006$ and $+0.013$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Conclusion}\label{sec:conclusion}
+
+Using the full universe of published TLC trip records and rate parameters verified against TLC
+rule text, I find that pass-through of CPI-W indexation to \emph{above-floor} driver pay in NYC's
+high-volume for-hire sector was incomplete for Uber at the March 2026 event and complete for
+Lyft. Uber passed $0.793$ of the mandated increase through to pay it was already setting above
+the formula, significantly below the accounting benchmark of one, and did so in a
+dose-proportional way: cells mandated a larger increase had more of their cushion clawed back,
+with roughly a fifth of the indexation financed out of previously-paid cushion. The result is
+below one in all 36 specifications of a curve spanning classifier, threshold and support, and
+strengthens as the cell grid is refined.
+
+Together with the discontinuous compliance jump at the August 2025 rule date, the compression of
+cushion dispersion, and a post-event pay distribution whose median sits almost exactly at the
+formula, the post-August-2025 evidence describes a regime in which the formula has become a
+genuine anchor: a hard lower bound on pay, and a magnet that pulls above-floor pay toward itself
+when the floor moves. Mandated raises under such a regime are partly self-financed out of the
+cushion---a margin of incidence that standard pass-through accounting, focused on prices and
+quantities, does not capture. I attribute the regime change to the June 2025 rulemaking as a
+bundle; the lockout provision's own causal contribution is not identified and is not claimed.
+
+The paper's second contribution is methodological, and applies well beyond this setting. The
+obvious way to establish that incomplete pass-through above a floor is behavioural rather than
+mechanical is to split units by their pre-period distance from the floor and compare
+coefficients. That comparison is contaminated whenever the classifying variable is a
+finite-sample estimate of a component of the outcome, because the resulting regression to the
+mean is dose-proportional and loads onto the slope. Here it drove the coefficient on cells at the
+floor to $1.26$ against a value accounting fixes at one. The fix is cheap---classify out of
+sample, and test the above-floor coefficient against the theoretical benchmark instead of an
+estimated one---but the diagnostic that reveals the problem is not obvious, and any design that
+measures a policy's bite from realized outcomes rather than pre-determined characteristics is
+exposed to it. That the minimum-wage literature has long built exposure from pre-determined
+quantities \citep{Card1992,HarasztosiLindner2019} looks, in this light, less like convention than
+like accumulated wisdom.
+
+Three non-identification results stand: no per-attribute decomposition, no clean causal estimate
+of the lockout provision, and no fare/take incidence split, because those channels drift within
+fixed-formula windows while driver pay does not. And the 2024 event carries two caveats the 2026
+event does not, one about dose fidelity and one about a failed accounting calibration for Lyft;
+readers should treat the 2024--2026 comparison with the caution Section~\ref{sec:identify}
+develops rather than as a clean before-and-after.
+
+Immediate next steps are a design that isolates the lockout provision---exploiting, for instance,
+the staggered enforcement actions reported in TLC bulletins---and a reconstruction of platform
+revenue precise enough that the incidence decomposition survives its own placebo.
+
+\appendix
+
+\section{Endogenous stratification: diagnostics}\label{app:strat}
+
+This appendix documents the bias described in Section~\ref{sec:strat}, both because the magnitude
+is large enough to matter and because the diagnostic is reusable in any setting where a policy's
+bite is measured from realized outcomes.
+
+\paragraph{The mechanism.} Let $\hat{k}_c$ denote the estimated pre-period mean cushion of cell
+$c$, used to classify cells as bound ($\hat{k}_c \le \$0.50$) or slack. Since $\hat{k}_c$ is a
+finite-sample mean, $\hat{k}_c = k_c + \eta_c$ with $\eta_c$ sampling noise, and the bound set
+over-represents cells with $\eta_c < 0$. Those cells revert upward in the post period. Cushion
+dispersion scales with trip size, so $\operatorname{Var}(\eta_c)$ is increasing in the dose, the
+reversion is dose-proportional, and it therefore appears in $\rho$ rather than in $\alpha$. This
+is measurement error in a selection variable, and unlike classical errors-in-variables in a
+regressor it inflates rather than attenuates.
+
+\paragraph{Evidence.} Table~\ref{tab:strat} reports the bias, defined as $\rbound - 1$ against
+the accounting value of one, in sample and out of sample, at three grids and holding trip
+coverage fixed. Three regularities identify the mechanism.
+
+\begin{enumerate}
+\item \emph{The bias grows as the classifier gets noisier.} Holding trip coverage fixed while
+refining the grid requires lowering the minimum cell size from 500 trips toward 25, so
+$\hat{k}_c$ is estimated from fewer trips. The in-sample bias for 2026 Uber goes $+0.051 \to
++0.220 \to +0.090 \to +0.157 \to +0.181$ across five grids, reaching $t = 13.2$.
+\item \emph{The bias grows as bound cells get rarer}, because rarity makes survivors more extreme
+draws. Bound share at the baseline grid: 2024 Lyft 43.2\% (bias $-0.116$), 2026 Lyft 5.8\%
+($+0.011$), 2026 Uber 6.6\% ($+0.051$), 2024 Uber 0.2\% --- 2 cells of 968, not estimable at the
+baseline grid and carrying the largest bias of all at finer ones.
+\item \emph{The bias transmits into the slack--bound gap}, with which it correlates $+0.94$
+(2024 Lyft), $+0.89$ (2026 Uber) and $+0.98$ (2026 Lyft) across grids. A ``central result''
+stated as that gap would inherit the contamination.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\incfig{fig_calibration}{1.0}
+\caption{The bound-cell coefficient minus one. Its true value is zero by accounting, so every
+deviation is bias. Panel (a) classifies cells in sample, as the previous draft did; panel (b)
+classifies on a disjoint half of the pre-window. Green shading marks $\pm0.03$. Refining the
+grid requires lowering the support requirement to hold trip coverage fixed, which makes the
+classifier noisier---and the in-sample bias grows accordingly, while the out-of-sample bias does
+not. Solid lines are the 2026 event, dotted the 2024 event.}
+\label{fig:calibration}
+\end{figure}
+
+\paragraph{The fix works, and where it does not.} Out-of-sample classification removes every
+positive bias: for 2026 Lyft at the 1.0~mi $\times$ 5~min grid it goes from $+0.187$ ($t=4.70$)
+to $-0.006$ ($t=-0.13$), and for 2026 Uber from $+0.099$ to $-0.021$. At the baseline grid the
+out-of-sample bias is $+0.004$ ($t=0.05$) for 2026 Uber and $+0.002$ ($t=0.02$) for 2026 Lyft:
+the design recovers the mechanical one essentially exactly where the paper estimates. Two
+qualifications. 2024 Lyft's bias is \emph{negative} and survives the fix at every grid
+($-0.125$ to $-0.191$), so it is not classifier noise and is treated in
+Section~\ref{sec:identify} as a limitation. And out-of-sample classification introduces a modest
+downward bias at the finest grids ($-0.12$ to $-0.19$), which is why the baseline grid, whose
+larger cells give a more precise classifier, is preferred for the split. Levels favour fine
+cells; the split favours coarse ones, and the two requirements are reported separately rather
+than reconciled.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Bound-cell bias ($\rbound - 1$), in sample and out of sample.}
+\label{tab:strat}
+\footnotesize
+\begin{tabular}{llrrrrrr}
+\toprule
+& & \multicolumn{2}{c}{baseline grid} & \multicolumn{2}{c}{1.0 mi $\times$ 5 min}
+& \multicolumn{2}{c}{0.5 mi $\times$ 2 min} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Event & Platform & in-samp. & out-of-s. & in-samp. & out-of-s. & in-samp. & out-of-s. \\
+\midrule
+2024 & Uber & --- & --- & $+0.228$ & $-0.088$ & $+0.260$ & $-0.157$ \\
+2024 & Lyft & $-0.123$ & $-0.125$ & $-0.076$ & $-0.153$ & $-0.055$ & $-0.191$ \\
+2026 & Uber & $+0.013$ & $+0.004$ & $+0.099$ & $-0.021$ & $+0.138$ & $-0.069$ \\
+2026 & Lyft & $+0.000$ & $+0.002$ & $+0.187$ & $-0.006$ & $+0.161$ & $-0.119$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item The true value of $\rho$ on bound cells is one by accounting, so the entries are pure bias.
+2024 Uber has 2 bound cells at the baseline grid and is not estimable there. Corresponding
+$t$-statistics against zero bias, in sample: 2024 Uber $4.81$ and $6.77$; 2024 Lyft $-2.31$,
+$-1.49$, $-1.63$; 2026 Uber $0.14$, $1.99$, $6.14$; 2026 Lyft $0.00$, $4.70$, $7.21$. Out of
+sample: 2024 Uber $-1.29$, $-4.17$; 2024 Lyft $-2.32$, $-2.93$, $-5.40$; 2026 Uber $0.05$,
+$-0.42$, $-2.97$; 2026 Lyft $0.02$, $-0.13$, $-4.95$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{The bunching median-shift estimator, demoted}\label{app:bunching}
+
+An earlier draft used a bunching median-shift estimator comparing median normalized residuals
+$r = (\text{pay} - \text{floor at pre-rates})/\text{dose}$ before and after each event. It is
+demoted here for a structural reason. When the post-event distribution sits at the formula,
+$\text{median}(r \mid \text{post}) \to 1$ and the estimator reduces algebraically to one minus a
+normalized pre-period cushion median---a quantile of a normalized residual, not a behavioural
+pass-through parameter. Table~\ref{tab:bunching} reports it together with the distance diagnostic
+$|\text{median}(r \mid \text{post}) - 1|$: three of four cells are in the mechanically pinned
+regime with distance under $0.01$, which is precisely why the cell-level regression of the main
+text, not this estimator, is the basis for all pass-through claims.
+
+The diagnostic is nonetheless informative about the regime. Post-event medians of $1.003$ to
+$1.008$ mean the typical trip is paid almost exactly the formula amount. Combining this with the
+interquartile ranges reported in Section~\ref{sec:compliance} gives the sharper statement: by the
+2026 post-window, Lyft's cushion distribution is nearly a point mass at the formula (IQR \$0.001
+to \$0.008) while Uber's retains a real upper tail (IQR $-\$0.003$ to \$0.606).
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Bunching median-shift diagnostic.}
+\label{tab:bunching}
+\footnotesize
+\begin{tabular}{llrrrrl}
+\toprule
+Event & Platform & med $r$ pre & med $r$ post & $\rhohat_{\text{bunch}}$
+& $|\text{post}-1|$ & Regime \\
+\midrule
+2024 & Uber & 0.031 & 1.008 & 0.976 & 0.008 & mechanically pinned \\
+2024 & Lyft & 0.277 & 1.104 & 0.827 & 0.104 & informative quantile shift \\
+2026 & Uber & 0.011 & 1.003 & 0.992 & 0.003 & mechanically pinned \\
+2026 & Lyft & 0.055 & 1.007 & 0.951 & 0.007 & mechanically pinned \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\section{Computation and replication}\label{app:comp}
+
+All estimates are produced by a single Jupyter notebook that streams the 26 monthly TLC Parquet
+files through an out-of-core DuckDB pipeline on a desktop machine. Each month is downloaded,
+filtered and reduced to a typed columnar cache with the period-correct effective rates assigned
+per trip from the pickup timestamp, after which every table and figure is computed from cell-,
+daily- or weekly-level aggregates; no trip-level data is ever materialized in memory. Months are
+probed for availability with an HTTP \texttt{HEAD} request before download, so the sample span
+extends automatically as the TLC publishes files.
+
+The notebook verifies the rate table against TLC's published \$29.07 sample trip, asserts the
+adding-up identity $\rhohat_{\text{fare}} = \rhohat_{\text{pay}} + \rhohat_{\text{take}}$ to
+machine precision, and ships a synthetic no-network mode that fabricates schema-identical data
+with planted ground truths---full pass-through, a January-2026 pay drift, and the 2025 compliance
+regime change---and asserts that the identical SQL and regression path recovers each of them. It
+also writes \texttt{tab\_paper\_crosscheck.csv}, comparing every number in this draft against the
+value the pipeline computes, with family-specific tolerances; on the run behind this draft, 104 of
+107 quantities agreed within tolerance and the exceptions were the trip and month counts, which
+changed because the TLC published an additional month.
+
+End-to-end runtime at the full universe is dominated by download bandwidth; compute after caching
+is roughly forty minutes on eight cores. The two-way clustered covariance estimator of
+\citet{CameronGelbachMiller2011} is not guaranteed positive semi-definite in finite samples, and
+the code detects that condition and falls back to the widest one-way clustered variance, printing
+every such fallback rather than absorbing it silently.
+
+\begin{thebibliography}{99}\footnotesize
+
+\bibitem[Abadie et al.(2018)]{AbadieChingosWest2018} Abadie, Alberto, Matthew M. Chingos, and
+Martin R. West. 2018. ``Endogenous Stratification in Randomized Experiments.'' \textit{Review of
+Economics and Statistics} 100(4): 567--580.
+
+\bibitem[An et al.(2025)]{AnGarinKovak2025} An, Jaehyuk, Andrew Garin, and Brian K. Kovak. 2025.
+``Delivering Higher Pay? The Impacts of a Task-Level Pay Standard in the Gig Economy.'' NBER
+Working Paper 34545.
+
+\bibitem[Andrews et al.(2024)]{AndrewsKitagawaMcCloskey2024} Andrews, Isaiah, Toru Kitagawa, and
+Adam McCloskey. 2024. ``Inference on Winners.'' \textit{Quarterly Journal of Economics} 139(1):
+305--358.
+
+\bibitem[Angrist(1998)]{Angrist1998} Angrist, Joshua D. 1998. ``Estimating the Labor Market
+Impact of Voluntary Military Service Using Social Security Data on Military Applicants.''
+\textit{Econometrica} 66(2): 249--288.
+
+\bibitem[Angrist and Krueger(1995)]{AngristKrueger1995} Angrist, Joshua D., and Alan B. Krueger.
+1995. ``Split-Sample Instrumental Variables Estimates of the Return to Schooling.''
+\textit{Journal of Business \& Economic Statistics} 13(2): 225--235.
+
+\bibitem[Ashenfelter(1978)]{Ashenfelter1978} Ashenfelter, Orley. 1978. ``Estimating the Effect of
+Training Programs on Earnings.'' \textit{Review of Economics and Statistics} 60(1): 47--57.
+
+\bibitem[Ashenfelter and Card(1985)]{AshenfelterCard1985} Ashenfelter, Orley, and David Card.
+1985. ``Using the Longitudinal Structure of Earnings to Estimate the Effect of Training
+Programs.'' \textit{Review of Economics and Statistics} 67(4): 648--660.
+
+\bibitem[Athey and Imbens(2015)]{AtheyImbens2015} Athey, Susan, and Guido W. Imbens. 2015. ``A
+Measure of Robustness to Misspecification.'' \textit{American Economic Review: Papers \&
+Proceedings} 105(5): 476--480.
+
+\bibitem[Autor et al.(2016)]{AutorManningSmith2016} Autor, David H., Alan Manning, and
+Christopher L. Smith. 2016. ``The Contribution of the Minimum Wage to US Wage Inequality over
+Three Decades: A Reassessment.'' \textit{American Economic Journal: Applied Economics} 8(1):
+58--99.
+
+\bibitem[Cameron et al.(2011)]{CameronGelbachMiller2011} Cameron, A. Colin, Jonah B. Gelbach, and
+Douglas L. Miller. 2011. ``Robust Inference with Multiway Clustering.'' \textit{Journal of
+Business \& Economic Statistics} 29(2): 238--249.
+
+\bibitem[Card(1992)]{Card1992} Card, David. 1992. ``Using Regional Variation in Wages to Measure
+the Effects of the Federal Minimum Wage.'' \textit{Industrial and Labor Relations Review} 46(1):
+22--37.
+
+\bibitem[Cengiz et al.(2019)]{Cengiz2019} Cengiz, Doruk, Arindrajit Dube, Attila Lindner, and Ben
+Zipperer. 2019. ``The Effect of Minimum Wages on Low-Wage Jobs.'' \textit{Quarterly Journal of
+Economics} 134(3): 1405--1454.
+
+\bibitem[Chay et al.(2005)]{ChayMcEwanUrquiola2005} Chay, Kenneth Y., Patrick J. McEwan, and
+Miguel Urquiola. 2005. ``The Central Role of Noise in Evaluating Interventions That Use Test
+Scores to Rank Schools.'' \textit{American Economic Review} 95(4): 1237--1258.
+
+\bibitem[Chernozhukov et al.(2018)]{Chernozhukov2018} Chernozhukov, Victor, Denis Chetverikov,
+Mert Demirer, Esther Duflo, Christian Hansen, Whitney Newey, and James Robins. 2018.
+``Double/Debiased Machine Learning for Treatment and Structural Parameters.''
+\textit{Econometrics Journal} 21(1): C1--C68.
+
+\bibitem[Cook et al.(2021)]{Cook2021} Cook, Cody, Rebecca Diamond, Jonathan V. Hall, John A.
+List, and Paul Oyer. 2021. ``The Gender Earnings Gap in the Gig Economy: Evidence from over a
+Million Rideshare Drivers.'' \textit{Review of Economic Studies} 88(5): 2210--2238.
+
+\bibitem[Daw and Hatfield(2018)]{DawHatfield2018} Daw, Jamie R., and Laura A. Hatfield. 2018.
+``Matching and Regression to the Mean in Difference-in-Differences Analysis.'' \textit{Health
+Services Research} 53(6): 4138--4156.
+
+\bibitem[Hall et al.(2023)]{HallHortonKnoepfle2023} Hall, Jonathan V., John J. Horton, and
+Daniel T. Knoepfle. 2023. ``Ride-Sharing Markets Re-Equilibrate.'' NBER Working Paper 30883.
+
+\bibitem[Harasztosi and Lindner(2019)]{HarasztosiLindner2019} Harasztosi, P\'eter, and Attila
+Lindner. 2019. ``Who Pays for the Minimum Wage?'' \textit{American Economic Review} 109(8):
+2693--2727.
+
+\bibitem[Hausman and Rapson(2018)]{HausmanRapson2018} Hausman, Catherine, and David S. Rapson.
+2018. ``Regression Discontinuity in Time: Considerations for Empirical Applications.''
+\textit{Annual Review of Resource Economics} 10: 533--552.
+
+\bibitem[Koustas et al.(n.d.)]{KoustasParrottReich} Koustas, Dmitri, James A. Parrott, and
+Michael Reich. n.d. ``Minimum Pay Standards for App-Based Drivers: Evidence from New York City.''
+Working paper. \textit{Verify the current version and reported magnitudes before citing.}
+
+\bibitem[Lee(1999)]{Lee1999} Lee, David S. 1999. ``Wage Inequality in the United States during
+the 1980s: Rising Dispersion or Falling Minimum Wage?'' \textit{Quarterly Journal of Economics}
+114(3): 977--1023.
+
+\bibitem[MacKinnon and Webb(2018)]{MacKinnonWebb2018} MacKinnon, James G., and Matthew D. Webb.
+2018. ``The Wild Bootstrap for Few (Treated) Clusters.'' \textit{Econometrics Journal} 21(2):
+114--135.
+
+\bibitem[Neumark et al.(2004)]{NeumarkSchweitzerWascher2004} Neumark, David, Mark Schweitzer, and
+William Wascher. 2004. ``Minimum Wage Effects throughout the Wage Distribution.''
+\textit{Journal of Human Resources} 39(2): 425--450.
+
+\bibitem[Rubin(1987)]{Rubin1987} Rubin, Donald B. 1987. \textit{Multiple Imputation for
+Nonresponse in Surveys}. New York: Wiley.
+
+\bibitem[Simonsohn et al.(2020)]{SimonsohnSimmonsNelson2020} Simonsohn, Uri, Joseph P. Simmons,
+and Leif D. Nelson. 2020. ``Specification Curve Analysis.'' \textit{Nature Human Behaviour} 4(11):
+1208--1214.
+
+\bibitem[S{\l}oczy{\'n}ski(2022)]{Sloczynski2022} S{\l}oczy{\'n}ski, Tymon. 2022. ``Interpreting
+OLS Estimands When Treatment Effects Are Heterogeneous: Smaller Groups Get Larger Weights.''
+\textit{Review of Economics and Statistics} 104(3): 501--509.
+
+\bibitem[Solon et al.(2015)]{SolonHaiderWooldridge2015} Solon, Gary, Steven J. Haider, and
+Jeffrey M. Wooldridge. 2015. ``What Are We Weighting For?'' \textit{Journal of Human Resources}
+50(2): 301--316.
+
+\bibitem[Weyl and Fabinger(2013)]{WeylFabinger2013} Weyl, E. Glen, and Michal Fabinger. 2013.
+``Pass-Through as an Economic Tool: Principles of Incidence under Imperfect Competition.''
+\textit{Journal of Political Economy} 121(3): 528--583.
+
+\end{thebibliography}
+
+\end{document}
