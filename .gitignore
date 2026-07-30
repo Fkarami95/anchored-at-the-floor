@@ -1,0 +1,46 @@
+# ---- Raw and cached data: never commit ------------------------------------
+# The TLC trip records are hundreds of GB and are already public at the source.
+# The pipeline downloads them; committing them would bloat the repo for no gain.
+tlc_raw/
+clean_cache/
+duckdb_tmp/
+outputs_v12/
+*.parquet
+*.duckdb
+*.duckdb.wal
+
+# ---- Python ----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# ---- LaTeX build artefacts -------------------------------------------------
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+
+# ---- OS / editor -----------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# ---- Manuscript working files ---------------------------------------------
+# Keep the submitted versions; ignore local scratch drafts.
+~$*.docx
+*_scratch*
