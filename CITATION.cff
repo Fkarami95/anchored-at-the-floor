@@ -18,11 +18,11 @@ authors:
     given-names: Farzaneh
     email: fkarami@usf.edu
     affiliation: University of South Florida
-    # orcid: "https://orcid.org/0000-0000-0000-0000"   # uncomment and fill after registering
+    orcid: "https://orcid.org/0009-0005-4001-9632"
 version: "1.0.0"
 date-released: "2026-07-30"
 license: MIT
-repository-code: "https://github.com/REPLACE-WITH-YOUR-USERNAME/anchored-at-the-floor"
+repository-code: "https://github.com/Fkarami95/anchored-at-the-floor"
 url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7205338"
 keywords:
   - gig economy
